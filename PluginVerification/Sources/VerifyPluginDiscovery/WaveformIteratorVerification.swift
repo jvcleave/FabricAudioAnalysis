@@ -12,7 +12,7 @@ private final class IteratedWaveform: Node
     static let samples: [Float] = [-1, -0.5, 0, 0.5, 1]
 
     override class var name: String { "Iterated Waveform" }
-    override class var nodeType: Node.NodeType { .Utility }
+    override class var nodeType: Node.NodeType { .GraphUtility }
     override class var nodeExecutionMode: Node.ExecutionMode { .Provider }
     override class var nodeTimeMode: Node.TimeMode { .None }
     override class var nodeDescription: String { "Supplies a distinct waveform on each Iterator pass" }
@@ -39,7 +39,7 @@ private final class IteratedWaveform: Node
 private final class IteratedImageReceiver: Node
 {
     override class var name: String { "Iterated Image Receiver" }
-    override class var nodeType: Node.NodeType { .Utility }
+    override class var nodeType: Node.NodeType { .GraphUtility }
     override class var nodeExecutionMode: Node.ExecutionMode { .Consumer }
     override class var nodeTimeMode: Node.TimeMode { .None }
     override class var nodeDescription: String { "Keeps each Iterator image for Metal readback" }

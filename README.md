@@ -9,11 +9,9 @@ to the plug-in plan and maintainer verification.
 
 ## Fabric version
 
-Developed and verified against **Fabric 0.1 (build 15)** from a development source
-checkout at commit
-[c1da66398ae4b28c266e0b3d4ef456d60c97f171](https://github.com/Fabric-Project/Fabric/commit/c1da66398ae4b28c266e0b3d4ef456d60c97f171)
-and its Satin pin `ff825e49`. Verification covers the Debug build, plug-in
-discovery, saved scenes, FPS settings, and Metal rendering in an Iterator.
+This source targets [Fabric 1.0 Beta 2](https://github.com/Fabric-Project/Fabric/releases/tag/Releases/Beta-2) (`aa9be37f`, Satin `77dbff5a`). Its node overrides require the new `registerPorts()` API.
+
+Use a source-built Editor with the same Debug or Release configuration as the plug-in. The signed Beta 2 download rejects these local bundles during macOS library validation.
 
 ## Current state
 
@@ -130,6 +128,36 @@ columns and publishes a new image, including each evaluation inside an Iterator.
 
 ## Build and install
 
+### Prepare a source download
+
+Extract the ZIP and keep its sample assets together. With Xcode selected,
+run these commands once from the directory **containing** the extracted folder.
+If you already have a prepared Beta 2 checkout named `Fabric` there, skip this step.
+
+```sh
+git clone --branch Releases/Beta-2 --recurse-submodules https://github.com/Fabric-Project/Fabric.git Fabric
+(
+  cd Fabric
+  git submodule update --init --checkout -- Fabric-Samples
+  bash scripts/build-syphon-xcframework.sh
+  printf 'MACOSX_DEPLOYMENT_TARGET = 15.0\nCODE_SIGNING_ALLOWED = NO\n' > Hap.local.xcconfig
+  XCODE_XCCONFIG_FILE="$PWD/Hap.local.xcconfig" bash scripts/build-hapinavfoundation-xcframework.sh
+  cp Fabric.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved Package.resolved
+  xcrun swift build --build-system native --configuration debug
+)
+```
+
+The local settings apply only to the Hap dependency, which otherwise requests
+its original developer’s signing certificate. To run the plug-in, build the
+Fabric Editor scheme from that checkout in Debug using local signing with
+Hardened Runtime disabled for the development target. Quit the Editor before
+installing the plug-in and restart it afterward.
+
+### Build the plug-in
+
+Run the following commands inside the extracted plug-in folder. The build
+replaces any existing development bundle of the same name, so back it up first.
+
 Run the focused core checks with:
 
 ```sh
@@ -144,11 +172,11 @@ xcodebuild \
   -scheme FabricAudioAnalysis \
   -configuration Debug \
   -destination 'platform=macOS' \
+  FABRIC_SPM_SCRATCH_PATH="$PWD/../Fabric/.build" \
   build
 ```
 
-The target builds the adjacent `../Fabric` checkout in an isolated
-`.fabric-spm` directory and installs an ad-hoc signed copy in
+The command reuses the adjacent `../Fabric` build cache and installs an ad-hoc signed copy in
 `~/Library/Application Support/Fabric/Plugins/`. To use a different checkout,
 pass `FABRIC_SOURCE_ROOT=/absolute/path/to/Fabric` to `xcodebuild`. See
 [Fabric version](#fabric-version) for the development target used for verification.
@@ -165,7 +193,9 @@ Waveform Trail images and their rendered pixels across five Iterator
 evaluations on one Metal command buffer.
 
 ```sh
-sh PluginVerification/verify.sh
+# In a fresh source download, align the verifier with the locally resolved Fabric packages.
+cp ../Fabric/Package.resolved PluginVerification/Package.resolved
+FABRIC_SPM_SCRATCH_PATH="$PWD/../Fabric/.build" sh PluginVerification/verify.sh
 ```
 
 `PluginVerification/Package.resolved` matches the selected Fabric checkout's

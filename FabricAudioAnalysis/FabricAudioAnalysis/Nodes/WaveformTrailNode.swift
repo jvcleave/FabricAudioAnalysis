@@ -18,9 +18,9 @@ public final class WaveformTrailNode: Node
         "Draws layered waveform history with glow, a scrolling onset trail, and a flashing center playhead. Uses supplied analysis without starting microphone capture."
     }
 
-    public override class func registerPorts(context: Context) -> [(name: String, port: Fabric.Port)]
+    public override class func registerPorts() -> [(name: String, port: Fabric.Port)]
     {
-        super.registerPorts(context: context) + [
+        super.registerPorts() + [
             ("inputWaveform", NodePort<ContiguousArray<Float>>(name: "Waveform History", kind: .Inlet, description: "Oldest-to-newest rows of 192 signed samples; accepts a single row too")),
             ("inputOnset", ParameterPort(parameter: BoolParameter("Onset", false, .toggle, "A hit pulse for the current graph pass"))),
             ("inputIntensity", ParameterPort(parameter: FloatParameter("Intensity", 1, 0, 1, .slider, "Strength of new onset markers"))),

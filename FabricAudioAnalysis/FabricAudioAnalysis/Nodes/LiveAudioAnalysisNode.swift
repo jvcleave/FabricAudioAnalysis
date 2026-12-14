@@ -40,9 +40,9 @@ public final class LiveAudioAnalysisNode: Node
         let frameIndex: Int?
     }
 
-    public override class func registerPorts(context: Context) -> [(name: String, port: Fabric.Port)]
+    public override class func registerPorts() -> [(name: String, port: Fabric.Port)]
     {
-        super.registerPorts(context: context) +
+        super.registerPorts() +
         [
             ("inputEnabled", ParameterPort(parameter: BoolParameter("Enabled", true, .toggle, "Capture while the graph executes"))),
         ] +

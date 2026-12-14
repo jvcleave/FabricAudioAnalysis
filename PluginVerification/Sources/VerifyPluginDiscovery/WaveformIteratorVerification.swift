@@ -17,9 +17,9 @@ private final class IteratedWaveform: Node
     override class var nodeTimeMode: Node.TimeMode { .None }
     override class var nodeDescription: String { "Supplies a distinct waveform on each Iterator pass" }
 
-    override class func registerPorts(context: Context) -> [(name: String, port: Fabric.Port)]
+    override class func registerPorts() -> [(name: String, port: Fabric.Port)]
     {
-        super.registerPorts(context: context) + [("output", NodePort<ContiguousArray<Float>>(name: "Waveform", kind: .Outlet))]
+        super.registerPorts() + [("output", NodePort<ContiguousArray<Float>>(name: "Waveform", kind: .Outlet))]
     }
 
     var output: NodePort<ContiguousArray<Float>> { port(named: "output") }
@@ -44,9 +44,9 @@ private final class IteratedImageReceiver: Node
     override class var nodeTimeMode: Node.TimeMode { .None }
     override class var nodeDescription: String { "Keeps each Iterator image for Metal readback" }
 
-    override class func registerPorts(context: Context) -> [(name: String, port: Fabric.Port)]
+    override class func registerPorts() -> [(name: String, port: Fabric.Port)]
     {
-        super.registerPorts(context: context) + [("input", NodePort<FabricImage>(name: "Image", kind: .Inlet))]
+        super.registerPorts() + [("input", NodePort<FabricImage>(name: "Image", kind: .Inlet))]
     }
 
     var input: NodePort<FabricImage> { port(named: "input") }
